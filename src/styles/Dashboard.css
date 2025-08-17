@@ -1,0 +1,61 @@
+.dashboard-card {
+  border-radius: 16px;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.dashboard-card:hover {
+  transform: translateY(-8px) scale(1.03);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.15);
+}
+
+/* Animação inicial */
+.animate-card {
+  opacity: 0;
+}
+
+/* Cards vindo da esquerda */
+.from-left {
+  animation: flyFromLeft 0.8s ease forwards;
+}
+
+/* Cards vindo da direita */
+.from-right {
+  animation: flyFromRight 0.8s ease forwards;
+}
+
+@keyframes flyFromLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-200%) translateY(-20px);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateX(20px) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+@keyframes flyFromRight {
+  0% {
+    opacity: 0;
+    transform: translateX(200%) translateY(-20px);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translateX(-20px) translateY(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0) translateY(0);
+  }
+}
+
+/* Responsividade */
+@media (max-width: 576px) {
+  .dashboard-card {
+    margin-bottom: 1.5rem;
+  }
+}

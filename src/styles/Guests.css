@@ -1,0 +1,21 @@
+.table-hover tbody tr:hover {
+  transform: translateX(5px);
+  transition: transform 0.2s ease;
+}
+
+.badge.registered {
+  background-color: #6C63FF;
+  color: white;
+}
+.badge.present {
+  background-color: #FFD93D;
+  color: black;
+}
+.badge.absent {
+  background-color: #FF6584;
+  color: white;
+}
+.badge.invitation_generated {
+  background-color: #00C851;
+  color: white;
+}

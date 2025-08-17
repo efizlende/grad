@@ -1,0 +1,4 @@
+node_modules
+# Arquivos sensíveis
+.env
+.env

@@ -1,0 +1,8 @@
+/* Ajuste mobile: título centralizado sem encostar no toggle */
+@media (max-width: 767px) {
+  .navbar-title {
+    position: absolute;
+    left: calc(50% + 40px); /* distancia do toggle */
+    transform: translateX(-50%);
+  }
+}
