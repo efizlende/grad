@@ -3,7 +3,7 @@ import React from "react";
 import { colors } from "../../lib/colors";
 import { GenerateInvitationForm } from "../../components/admin/GenerateInvitationForm";
 export default function GenerateInvitationsPage() {
-const templateImage = "https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/convite.png";
+const templateImage = "https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/convite1.png";
 
 
   return (

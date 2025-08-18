@@ -8,7 +8,7 @@ import { GenerateInvitationForm } from "../../components/admin/GenerateInvitatio
 export default function InvitationsPage() {
   const { invitations, loading, filter, setFilter, fetchInvitations } = useInvitations();
   const [showForm, setShowForm] = useState(false);
-  const template_image = "https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/convite.png"; // URL da imagem base do convite
+  const template_image = "../../../public//convite1.png"; // URL da imagem base do convite
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFilter({ ...filter, [e.target.name]: e.target.value });

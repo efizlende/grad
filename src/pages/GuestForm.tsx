@@ -221,7 +221,7 @@ const handleSubmit = async (e: React.FormEvent) => {
           <div
             ref={flyerRef}
             style={{
-              background: `url('https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/acess1.jpg') no-repeat center/cover`,
+              background: `url('../../public/acess2.jpg`,
               padding: '2rem',
               borderRadius: '12px',
               color: '#fff',
@@ -231,13 +231,9 @@ const handleSubmit = async (e: React.FormEvent) => {
               textAlign: 'center',
             }}
           >
-            <img
-              src="/public/logo.png"
-              alt="Logo Evento"
-              style={{ width: '120px', marginBottom: '10px' }}
-            />
-            <h3>🎉 Código de acesso 🎉</h3>
-            <p>{fullName}, seu acesso foi confirmado!</p>
+           
+            <h3> Código de acesso 🎉</h3>
+            <p> Parabens, a sua presenca foi confirmada e esperamos por voce! </p>
             <img
               src={qrCodeUrl}
               alt="QR Code do convite"
@@ -254,7 +250,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               style={{
                 marginTop: '1rem',
                 fontSize: '0.85rem',
-                color: '#FFD700', // dourado para destacar
+                color: 'black', // dourado para destacar
                 fontWeight: 400,
               }}
             >
