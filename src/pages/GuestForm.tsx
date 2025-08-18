@@ -217,11 +217,11 @@ const handleSubmit = async (e: React.FormEvent) => {
             transition={{ duration: 0.8 }}
             style={{ textAlign: 'center', marginTop: '2rem' }}
           >
-           {/* Flyer completo */}
+           {/* Flyer completo */} 
           <div
             ref={flyerRef}
             style={{
-              background: `url('../../public/acess2.jpg`,
+              background: `url('https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/acess2.jpg`,
               padding: '2rem',
               borderRadius: '12px',
               color: '#fff',
