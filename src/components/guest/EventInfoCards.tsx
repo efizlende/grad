@@ -11,7 +11,7 @@ const infoCards = [
     title: 'Local',
     text: 'Manga, cidade da Beira, Moçambique',
     icon: <FaMapMarkerAlt size={30} />,
-    button: { text: 'Ver Localização', link: 'https://www.google.com/maps' },
+    button: { text: 'Ver Localização', link: 'https://www.google.com/maps/search/?api=1&query=Manga,+Beira,+Mozambique'},
   },
 ];
 
