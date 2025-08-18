@@ -221,59 +221,68 @@ const GuestForm: React.FC = () => {
             transition={{ duration: 0.8 }}
             style={{ textAlign: 'center', marginTop: '2rem' }}
           >
-            <div
-              ref={flyerRef}
-              style={{
-                position: 'relative',
-                padding: '2rem',
-                borderRadius: '12px',
-                marginBottom: '1.5rem',
-                fontWeight: 600,
-                boxShadow: '0 6px 12px rgba(0,0,0,0.3)',
-                textAlign: 'center',
-              }}
-            >
-              <img
-                src="https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/acess2.jpg"
-                alt="Fundo do convite"
-                style={{
-                  position: 'absolute',
-                  top: 0,
-                  left: 0,
-                  width: '100%',
-                  height: '100%',
-                  objectFit: 'cover',
-                  borderRadius: '12px',
-                  zIndex: 0,
-                }}
-              />
+           <div
+  ref={flyerRef}
+  style={{
+    position: 'relative',
+    padding: '2rem',
+    borderRadius: '12px',
+    marginBottom: '1.5rem',
+    fontWeight: 600,
+    boxShadow: '0 6px 12px rgba(0,0,0,0.3)',
+    textAlign: 'center',
+    overflow: 'hidden', // garante que nada saia do contêiner
+    width: '100%',
+    maxWidth: '400px', // largura máxima para desktop
+  }}
+>
+  <img
+    src="https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/acess2.jpg"
+    alt="Fundo do convite"
+    style={{
+      position: 'absolute',
+      top: 0,
+      left: 0,
+      width: '100%',
+      height: '100%',
+      objectFit: 'cover', // mantém proporção e cobre o contêiner
+      borderRadius: '12px',
+      zIndex: 0,
+    }}
+  />
 
-              <div style={{ position: 'relative', zIndex: 1, color: 'black' }}>
-                <h3>Código de acesso 🎉</h3>
-                <p>Parabéns, a sua presença foi confirmada e esperamos por você!</p>
-                <img
-                  src={qrCodeUrl}
-                  alt="QR Code do convite"
-                  style={{
-                    maxWidth: '250px',
-                    borderRadius: '8px',
-                    margin: '1rem auto',
-                    display: 'block',
-                    boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-                  }}
-                />
-                <p
-                  style={{
-                    marginTop: '1rem',
-                    fontSize: '0.85rem',
-                    color: 'black',
-                    fontWeight: 400,
-                  }}
-                >
-                  ⚠️ Este código não pode ser compartilhado e deve ser apresentado no dia da festa como credencial de acesso.
-                </p>
-              </div>
-            </div>
+      <div style={{ position: 'relative', zIndex: 1, padding: '1rem' }}>
+        <h3 style={{ color: 'white' }}>Código de acesso 🎉</h3>
+        <p style={{ color: 'white' }}>
+          Parabéns, a sua presença foi confirmada e esperamos por você!
+        </p>
+
+        <img
+          src={qrCodeUrl}
+          alt="QR Code do convite"
+          style={{
+            width: '80%', // ocupa 80% da largura do flyer
+            maxWidth: '250px', // não cresce além de 250px
+            height: 'auto', // mantém proporção
+            borderRadius: '8px',
+            margin: '1rem auto',
+            display: 'block',
+            boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+          }}
+        />
+
+        <p
+          style={{
+            marginTop: '1rem',
+            fontSize: '0.85rem',
+            fontWeight: 400,
+          }}
+        >
+          ⚠️ Este código não pode ser compartilhado e deve ser apresentado no dia da festa como credencial de acesso.
+        </p>
+      </div>
+    </div>
+
 
             <motion.button
               whileHover={{
