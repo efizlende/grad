@@ -6,10 +6,65 @@ import { toast, ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import QrReader from "react-qr-reader";
 import { useState } from "react";
+// Importações no topo
+import jsPDF from "jspdf";
+import autoTable from "jspdf-autotable";
 
 export default function GuestsPage() {
   const { guests, loading, filter, setFilter, fetchGuests, deleteGuest } = useGuests();
   const [scannerOpen, setScannerOpen] = useState(false);
+
+// Dentro do componente GuestsPage
+const exportGuestsToPDF = () => {
+  const doc = new jsPDF("landscape");
+  doc.setFontSize(18);
+  doc.text("Lista de Convidados", 14, 22);
+
+  // Logo do evento (opcional, se tiver URL ou base64)
+  const logoUrl = "https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/logo.png"; // substitua pela URL ou base64
+  const img = new Image();
+  img.src = logoUrl;
+  img.onload = () => {
+    doc.addImage(img, "PNG", 14, 5, 30, 15);
+
+    // Cabeçalho da tabela
+    const tableColumn = [
+      "Nome",
+      "Email",
+      "Telefone",
+      "Status",
+      "Endereço",
+      "Informações Adicionais",
+      "Registrado em",
+    ];
+
+    // Dados da tabela
+    const tableRows: any[] = guests.map((g) => [
+      g.full_name,
+      g.email,
+      g.phone_number,
+      g.guest_status,
+      g.address || "-",
+      g.additional_info || "-",
+      g.registered_at ? new Date(g.registered_at).toLocaleString("pt-MZ") : "-",
+    ]);
+
+    autoTable(doc, {
+  head: [tableColumn],
+  body: tableRows,
+  startY: 30,
+  styles: { fontSize: 10 },
+  headStyles: { fillColor: [30, 144, 255], textColor: 255, halign: "center" },
+  alternateRowStyles: { fillColor: [240, 240, 240] },
+  margin: { left: 10, right: 10 },
+});
+
+
+    // Download direto
+    doc.save("lista_convidados.pdf");
+  };
+};
+
 
   const handleFilterChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
     setFilter({ ...filter, [e.target.name]: e.target.value });
@@ -78,6 +133,20 @@ export default function GuestsPage() {
           </button>
         </div>
       </div>
+<div className="d-flex justify-content-end mb-2">
+  <button
+    className="btn"
+    style={{
+      backgroundColor: colors.accent,
+      color: "#fff",
+      borderRadius: "0.5rem",
+      fontWeight: 600,
+    }}
+    onClick={exportGuestsToPDF}
+  >
+    📝 Baixar lista de convidados
+  </button>
+</div>
 
       {/* Tabela de convidados */}
        <GuestsTable

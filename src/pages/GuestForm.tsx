@@ -5,7 +5,6 @@ import { motion } from 'framer-motion';
 import QRCode from 'qrcode';
 import html2canvas from 'html2canvas';
 import { supabase } from '../services/supabaseClient';
-import { UserRow } from '../types/UserRow';
 
 const GuestForm: React.FC = () => {
   const [fullName, setFullName] = useState('');
@@ -17,111 +16,109 @@ const GuestForm: React.FC = () => {
   const [qrCodeUrl, setQrCodeUrl] = useState('');
   const [error, setError] = useState('');
 
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [isGenerated, setIsGenerated] = useState(false);
+
   const flyerRef = useRef<HTMLDivElement>(null);
 
-const handleSubmit = async (e: React.FormEvent) => {
-  e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
 
-  if (!fullName || !email || !phoneNumber || !invitationCode) {
-    setError('Por favor, preencha todos os campos obrigatórios.');
-    return;
-  }
-
-  setError('');
-
-  try {
-    // 1️⃣ Verificar se o código do convite existe e obter o usuário associado
-    const { data: invitationData, error: invitationError } = await supabase
-      .from('invitations')
-      .select('user_id, code')
-      .eq('code', invitationCode)
-      .single();
-
-    if (invitationError || !invitationData) {
-      throw new Error('Código de convite inválido ou não encontrado.');
+    if (!fullName || !email || !phoneNumber || !invitationCode) {
+      setError('Por favor, preencha todos os campos obrigatórios.');
+      return;
     }
 
-    const userId = invitationData.user_id;
+    setError('');
+    setIsGenerating(true);
 
-    // 2️⃣ Verificar se o convidado já se registrou
-    const { data: guestData, error: guestError } = await supabase
-      .from('guests')
-      .select('guest_status, qr_code')
-      .eq('id', userId)
-      .single();
+    try {
+      const { data: invitationData, error: invitationError } = await supabase
+        .from('invitations')
+        .select('user_id, code')
+        .eq('code', invitationCode)
+        .single();
 
-    if (guestError) throw guestError;
+      if (invitationError || !invitationData) {
+        throw new Error('Código de convite inválido ou não encontrado.');
+      }
 
-    if (guestData?.guest_status === 'registered' || guestData?.qr_code) {
-      throw new Error('Ja marcaste a sua presenca. Não é possível registrar se novamente.');
+      const userId = invitationData.user_id;
+
+      const { data: guestData, error: guestError } = await supabase
+        .from('guests')
+        .select('guest_status, qr_code')
+        .eq('id', userId)
+        .single();
+
+      if (guestError) throw guestError;
+
+      if (guestData?.guest_status === 'registered' || guestData?.qr_code) {
+        throw new Error('Já marcaste a sua presença. Não é possível registrar-se novamente.');
+      }
+
+      const { data: userData, error: userError } = await supabase
+        .from('users')
+        .select('*')
+        .eq('id', userId)
+        .single();
+
+      if (userError || !userData) {
+        throw new Error('Lamentamos, mas o seu código está errado, verifique o código fornecido no seu convite.');
+      }
+
+      // Atualiza usuário incluindo email
+      const { error: updateUserError } = await supabase
+        .from('users')
+        .update({ full_name: fullName, phone_number: phoneNumber, email })
+        .eq('id', userId);
+
+      if (updateUserError) throw updateUserError;
+
+      // Atualiza guest
+      const { error: upsertGuestError } = await supabase.from('guests').upsert({
+        id: userId,
+        address,
+        additional_info: additionalInfo,
+        guest_status: 'registered',
+      });
+
+      if (upsertGuestError) throw upsertGuestError;
+
+      // Gera QR code
+      const qrLink = `${window.location.origin}/guest?codigo=${invitationCode}`;
+      const qrUrl = await QRCode.toDataURL(qrLink, { margin: 2, width: 300 });
+      setQrCodeUrl(qrUrl);
+
+      await supabase.from('guests').update({ qr_code: qrUrl }).eq('id', userId);
+
+      // Limpar campos
+      setFullName('');
+      setEmail('');
+      setPhoneNumber('');
+      setAddress('');
+      setAdditionalInfo('');
+      setInvitationCode('');
+
+      setIsGenerated(true);
+    } catch (err: any) {
+      console.error(err);
+      setError(err.message || 'Erro ao salvar dados. Tente novamente.');
+    } finally {
+      setIsGenerating(false);
     }
-
-    // 3️⃣ Obter dados do usuário para validar email
-    const { data: userData, error: userError } = await supabase
-      .from('users')
-      .select('*')
-      .eq('id', userId)
-      .single();
-
-    if (userError || !userData) {
-      throw new Error('Lamentamos, mas o seu codigo esta erado, verifique o codigo fornecido no seu convite.');
-    }
-
-   // if (userData.email !== email) {
-   //   throw new Error('O email informado não corresponde ao usuário do convite.');
-   // }
-
-    // 4️⃣ Atualizar os dados do usuário
-    const { error: updateUserError } = await supabase
-      .from('users')
-      .update({ full_name: fullName, phone_number: phoneNumber })
-      .eq('id', userId);
-
-    if (updateUserError) throw updateUserError;
-
-    // 5️⃣ Criar ou atualizar dados do convidado
-    const { error: upsertGuestError } = await supabase.from('guests').upsert({
-      id: userId,
-      address,
-      additional_info: additionalInfo,
-      guest_status: 'registered', // agora registrado
-    });
-
-    if (upsertGuestError) throw upsertGuestError;
-
-    // 6️⃣ Gerar QR code
-    const qrLink = `${window.location.origin}/guest?codigo=${invitationCode}`;
-    const qrUrl = await QRCode.toDataURL(qrLink, { margin: 2, width: 300 });
-    setQrCodeUrl(qrUrl);
-
-    // 7️⃣ Atualizar convidado com QR code
-    await supabase.from('guests').update({ qr_code: qrUrl }).eq('id', userId);
-
-    // 8️⃣ Limpar formulário após sucesso
-    setFullName('');
-    setEmail('');
-    setPhoneNumber('');
-    setAddress('');
-    setAdditionalInfo('');
-    setInvitationCode('');
-
-  } catch (err: any) {
-    console.error(err);
-    setError(err.message || 'Erro ao salvar dados. Tente novamente.');
-  }
-};
-
-
+  };
 
   const handleDownloadFlyer = async () => {
     if (!flyerRef.current) return;
     const canvas = await html2canvas(flyerRef.current, {
-      backgroundColor: null, // mantém transparência se quiser
-      scale: 2, // aumenta resolução
+      backgroundColor: null,
+      scale: 2,
+      useCORS: true,
     });
     const link = document.createElement('a');
     link.href = canvas.toDataURL('image/png');
-    link.download = `convite_${fullName}.png`;
+    link.download = `convite_${fullName || 'convidado'}.png`;
     link.click();
   };
 
@@ -142,11 +139,10 @@ const handleSubmit = async (e: React.FormEvent) => {
 
         <motion.div whileHover={{ scale: 1.01 }} transition={{ duration: 0.3 }}>
           <Form onSubmit={handleSubmit}>
-            {/* === Campos do Form === */}
             <Form.Group className="mb-3">
               <Form.Label>Nome Completo *</Form.Label>
               <Form.Control
-              placeholder='Seu nome completo'
+                placeholder="Seu nome completo"
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
@@ -156,7 +152,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <Form.Group className="mb-3">
               <Form.Label>Email *</Form.Label>
               <Form.Control
-              placeholder='ex: email@gmail.com'
+                placeholder="ex: email@gmail.com"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -166,7 +162,7 @@ const handleSubmit = async (e: React.FormEvent) => {
             <Form.Group className="mb-3">
               <Form.Label>Telefone *</Form.Label>
               <Form.Control
-              placeholder='ex: 846366613'
+                placeholder="ex: 846366613"
                 type="tel"
                 value={phoneNumber}
                 onChange={(e) => setPhoneNumber(e.target.value)}
@@ -178,7 +174,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               <Form.Control
                 type="text"
                 value={address}
-                placeholder='Endereco'
+                placeholder="Endereço"
                 onChange={(e) => setAddress(e.target.value)}
               />
             </Form.Group>
@@ -203,8 +199,16 @@ const handleSubmit = async (e: React.FormEvent) => {
             </Form.Group>
 
             <motion.div whileHover={{ scale: 1.05 }} transition={{ duration: 0.3 }}>
-              <Button type="submit" style={{ backgroundColor: colors.accent, border: 'none', width: '100%', fontWeight: 700 }}>
-                Gerar QR Code para a festa
+              <Button
+                type="submit"
+                style={{ backgroundColor: colors.accent, border: 'none', width: '100%', fontWeight: 700 }}
+                disabled={isGenerating || isGenerated}
+              >
+                {isGenerating
+                  ? 'Gerando...'
+                  : isGenerated
+                  ? 'Convite Gerado'
+                  : 'Gerar QR Code para a festa'}
               </Button>
             </motion.div>
           </Form>
@@ -217,47 +221,59 @@ const handleSubmit = async (e: React.FormEvent) => {
             transition={{ duration: 0.8 }}
             style={{ textAlign: 'center', marginTop: '2rem' }}
           >
-           {/* Flyer completo */} 
-          <div
-            ref={flyerRef}
-            style={{
-              background: `url('https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/acess2.jpg`,
-              padding: '2rem',
-              borderRadius: '12px',
-              color: '#fff',
-              marginBottom: '1.5rem',
-              fontWeight: 600,
-              boxShadow: '0 6px 12px rgba(0,0,0,0.3)',
-              textAlign: 'center',
-            }}
-          >
-           
-            <h3> Código de acesso 🎉</h3>
-            <p> Parabens, a sua presenca foi confirmada e esperamos por voce! </p>
-            <img
-              src={qrCodeUrl}
-              alt="QR Code do convite"
+            <div
+              ref={flyerRef}
               style={{
-                maxWidth: '250px',
-                borderRadius: '8px',
-                margin: '1rem auto',
-                display: 'block',
-                boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
-              }}
-            />
-            {/* Nota de segurança */}
-            <p
-              style={{
-                marginTop: '1rem',
-                fontSize: '0.85rem',
-                color: 'black', // dourado para destacar
-                fontWeight: 400,
+                position: 'relative',
+                padding: '2rem',
+                borderRadius: '12px',
+                marginBottom: '1.5rem',
+                fontWeight: 600,
+                boxShadow: '0 6px 12px rgba(0,0,0,0.3)',
+                textAlign: 'center',
               }}
             >
-              ⚠️ Este código não pode ser compartilhado e deve ser apresentado no dia da festa como credencial de acesso.
-            </p>
-          </div>
+              <img
+                src="https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/acess2.jpg"
+                alt="Fundo do convite"
+                style={{
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  width: '100%',
+                  height: '100%',
+                  objectFit: 'cover',
+                  borderRadius: '12px',
+                  zIndex: 0,
+                }}
+              />
 
+              <div style={{ position: 'relative', zIndex: 1, color: 'black' }}>
+                <h3>Código de acesso 🎉</h3>
+                <p>Parabéns, a sua presença foi confirmada e esperamos por você!</p>
+                <img
+                  src={qrCodeUrl}
+                  alt="QR Code do convite"
+                  style={{
+                    maxWidth: '250px',
+                    borderRadius: '8px',
+                    margin: '1rem auto',
+                    display: 'block',
+                    boxShadow: '0 4px 10px rgba(0,0,0,0.3)',
+                  }}
+                />
+                <p
+                  style={{
+                    marginTop: '1rem',
+                    fontSize: '0.85rem',
+                    color: 'black',
+                    fontWeight: 400,
+                  }}
+                >
+                  ⚠️ Este código não pode ser compartilhado e deve ser apresentado no dia da festa como credencial de acesso.
+                </p>
+              </div>
+            </div>
 
             <motion.button
               whileHover={{
@@ -276,7 +292,7 @@ const handleSubmit = async (e: React.FormEvent) => {
               }}
               onClick={handleDownloadFlyer}
             >
-              Baixar o codigo
+              Baixar o código
             </motion.button>
           </motion.div>
         )}

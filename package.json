@@ -21,6 +21,8 @@
     "framer-motion": "^12.9.2",
     "html2canvas": "^1.4.1",
     "js-cookie": "^3.0.5",
+    "jspdf": "^3.0.1",
+    "jspdf-autotable": "^5.0.2",
     "lodash": "^4.17.21",
     "moment": "^2.30.1",
     "qrcode": "^1.5.4",
@@ -39,6 +41,7 @@
   "devDependencies": {
     "@eslint/js": "^9.21.0",
     "@types/js-cookie": "^3.0.6",
+    "@types/jspdf": "^2.0.0",
     "@types/node": "^22.15.18",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.1.0",
