@@ -39,7 +39,7 @@ const QrCodeCard: React.FC<{ data: InviteData }> = ({ data }) => {
           <h4 className="fw-bold">Convite Exclusivo</h4>
           <div ref={flyerRef} className="p-3 bg-light" style={{ borderRadius: "15px" }}>
             <img
-              src="/logo-evento.png"
+              src="https://wkvbntrlxykwedbxvgjw.supabase.co/storage/v1/object/public/invitations/logo.png"
               alt="Logo Evento"
               style={{ width: "80px", marginBottom: "10px" }}
             />
